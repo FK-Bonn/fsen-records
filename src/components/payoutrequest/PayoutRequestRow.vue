@@ -11,6 +11,7 @@ import RequestHistoryModal from "@/components/payoutrequest/RequestHistoryModal.
 import SimpleCopyableTag from "@/components/SimpleCopyableTag.vue";
 import {META} from "@/meta";
 import PropagationStoppingRouterLink from "@/components/PropagationStoppingRouterLink.vue";
+import {useSectionStateStore} from "@/stores/sectionState";
 
 const props = defineProps<{
   payoutRequest: INewPayoutRequestData,
@@ -20,11 +21,13 @@ const props = defineProps<{
 
 const account = useAccountStore();
 const fsData = useAllFsData();
+const sectionState = useSectionStateStore();
 
 
+const sectionId = `PayoutRequestRow-${props.singleFS ? 'single' : ''}-${props.payoutRequest.request_id}`;
 const editModal = ref(false);
 const historyModal = ref(false);
-const showFull = ref(false);
+const showFull = ref(sectionState.isOpen(sectionId));
 
 const getTableLine = (allData: IAllFsData | null, payoutRequest: INewPayoutRequestData, budgetTitle: string): string => {
   if (!payoutRequest || !allData) {
@@ -71,6 +74,7 @@ const showHistoryModal = () => {
 
 const toggleShowFull = () => {
   showFull.value = !showFull.value;
+  sectionState.toggle(showFull.value, sectionId);
 }
 
 const tagClass = computed(() => getStatusTagClass(props.payoutRequest));
@@ -84,7 +88,7 @@ const commentFields = computed(() => parseCommentFields(props.payoutRequest.comm
     <td>
       <SimpleCopyableTag :text="payoutRequest.request_id"/>
     </td>
-    <td v-if="!singleFS"><span class="fs-name">{{payoutRequest.fs}}</span></td>
+    <td v-if="!singleFS"><span class="fs-name">{{ payoutRequest.fs }}</span></td>
     <td>
       <SimpleCopyableTag v-if="payoutRequest.reference" :text="payoutRequest.reference"/>
     </td>
@@ -106,8 +110,8 @@ const commentFields = computed(() => parseCommentFields(props.payoutRequest.comm
         ✏️
       </button>
       <PropagationStoppingRouterLink class="button is-small"
-                  :to="{name: 'payout-request', params: {requestId: payoutRequest.request_id}}"
-                  title="Detailseite anzeigen">
+                                     :to="{name: 'payout-request', params: {requestId: payoutRequest.request_id}}"
+                                     title="Detailseite anzeigen">
         ↗️
       </PropagationStoppingRouterLink>
     </td>
