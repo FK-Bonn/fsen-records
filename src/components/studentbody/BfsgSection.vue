@@ -8,6 +8,7 @@ import {usePayoutRequestStore} from "@/stores/payoutRequest";
 import BfsgRequestModal from "@/components/payoutrequest/BfsgRequestModal.vue";
 import VorankuendigungRequestModal from "@/components/payoutrequest/VorankuendigungRequestModal.vue";
 import {hasFsPermission} from "@/util";
+import {useSectionStateStore} from "@/stores/sectionState";
 
 const props = defineProps<{
   baseData: IBaseFsData,
@@ -15,8 +16,10 @@ const props = defineProps<{
 
 const account = useAccountStore();
 const payoutRequests = usePayoutRequestStore();
+const sectionState = useSectionStateStore();
+const sectionId = `${props.baseData.fs_id}-bfsg`;
 
-const opened = ref(false);
+const opened = ref(sectionState.isOpen(sectionId));
 const bfsgModal = ref(false);
 const vorankuendigungModal = ref(false);
 
@@ -32,6 +35,7 @@ const showVorankuendigungModal = () => {
 
 const toggle = () => {
   opened.value = !opened.value;
+  sectionState.toggle(opened.value, sectionId);
 }
 
 const vorankuendigungPayoutRequests = computed(() => payoutRequests.vorankuendigung?.get(props.baseData.fs_id))

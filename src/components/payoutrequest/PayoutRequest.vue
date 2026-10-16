@@ -11,6 +11,7 @@ import RequestHistoryModal from "@/components/payoutrequest/RequestHistoryModal.
 import RequestEditModal from "@/components/payoutrequest/RequestEditModal.vue";
 import {useFixedDateStore} from "@/stores/fixedDate";
 import SimpleCopyableTag from "@/components/SimpleCopyableTag.vue";
+import PropagationStoppingRouterLink from "@/components/PropagationStoppingRouterLink.vue";
 
 const props = defineProps<{
   payoutRequest: INewPayoutRequestData | undefined,
@@ -83,11 +84,11 @@ const isRequestAllowed = computed(() => fixedDate.date === null && isBeforeOrOnL
       <button v-if="account.user?.admin && !fixedDate.date" class="button is-small" @click.stop="showEditModal" title="Antrag bearbeiten">
         ✏️
       </button>
-      <RouterLink class="button is-small"
+      <PropagationStoppingRouterLink class="button is-small"
                   :to="{name: 'payout-request', params: {requestId: payoutRequest.request_id}}"
                   title="Detailseite anzeigen">
         ↗️
-      </RouterLink>
+      </PropagationStoppingRouterLink>
     </div>
   </template>
   <template v-else-if="isRequestAllowed">

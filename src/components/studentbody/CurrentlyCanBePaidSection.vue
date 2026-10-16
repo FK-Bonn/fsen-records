@@ -7,6 +7,7 @@ import AngleIndicator from "@/components/icons/AngleIndicator.vue";
 import CurrentlyCanBePaidContent from "@/components/studentbody/CurrentlyCanBePaidContent.vue";
 import {useFixedDateStore} from "@/stores/fixedDate";
 import {useDocumentsStore} from "@/stores/documents";
+import {useSectionStateStore} from "@/stores/sectionState";
 
 const props = defineProps<{
   baseData: IBaseFsData,
@@ -14,10 +15,13 @@ const props = defineProps<{
 
 const fixedDate = useFixedDateStore();
 const documents = useDocumentsStore();
+const sectionState = useSectionStateStore();
 
-const opened = ref(false);
+const sectionId = `${props.baseData.fs_id}-ccbp`;
+const opened = ref(sectionState.isOpen(sectionId));
 const toggle = () => {
   opened.value = !opened.value;
+  sectionState.toggle(opened.value, sectionId);
 }
 const calculateLevel = (baseData: IBaseFsData, fixedDate: string | null) => {
   const calculator = new CurrentlyCanBePaidCalculator(baseData, fixedDate, documents.data);

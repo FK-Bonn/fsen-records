@@ -10,6 +10,7 @@ import RequestEditModal from "@/components/payoutrequest/RequestEditModal.vue";
 import RequestHistoryModal from "@/components/payoutrequest/RequestHistoryModal.vue";
 import SimpleCopyableTag from "@/components/SimpleCopyableTag.vue";
 import {META} from "@/meta";
+import PropagationStoppingRouterLink from "@/components/PropagationStoppingRouterLink.vue";
 
 const props = defineProps<{
   payoutRequest: INewPayoutRequestData,
@@ -104,11 +105,11 @@ const commentFields = computed(() => parseCommentFields(props.payoutRequest.comm
       <button v-if="account.user?.admin" class="button is-small" @click.stop="showEditModal" title="Antrag bearbeiten">
         ✏️
       </button>
-      <RouterLink class="button is-small"
+      <PropagationStoppingRouterLink class="button is-small"
                   :to="{name: 'payout-request', params: {requestId: payoutRequest.request_id}}"
                   title="Detailseite anzeigen">
         ↗️
-      </RouterLink>
+      </PropagationStoppingRouterLink>
     </td>
   </tr>
   <tr v-if="showFull" class="selected-tr-bottom">

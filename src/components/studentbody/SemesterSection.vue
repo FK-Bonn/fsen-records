@@ -15,6 +15,7 @@ import SemesterContent from "@/components/studentbody/SemesterContent.vue";
 import PayoutRequest from "@/components/payoutrequest/PayoutRequest.vue";
 import {useDocumentsStore} from "@/stores/documents";
 import {META} from "@/meta";
+import {useSectionStateStore} from "@/stores/sectionState";
 
 const props = defineProps<{
   baseData: IBaseFsData,
@@ -24,8 +25,11 @@ const props = defineProps<{
 const settings = usePageSettingsStore();
 const payoutRequests = usePayoutRequestStore();
 const documents = useDocumentsStore();
+const sectionState = useSectionStateStore();
 
-const opened = ref(false);
+const semesterId = computed(() => calculateSemesterId(props.semester))
+const sectionId = computed(() =>  `${props.baseData.fs_id}-${semesterId.value}`)
+const opened = ref(sectionState.isOpen(sectionId.value));
 
 const calculateLevel = (baseData: IBaseFsData, semester: Interval) => {
   const calculator = new SemesterCalculator(baseData, semester, documents.data);
@@ -34,9 +38,9 @@ const calculateLevel = (baseData: IBaseFsData, semester: Interval) => {
 
 const toggle = () => {
   opened.value = !opened.value;
+  sectionState.toggle(opened.value, sectionId.value);
 }
 const semesterName = computed(() => calculateSemesterName(props.semester))
-const semesterId = computed(() => calculateSemesterId(props.semester))
 const payoutRequestForSemester = computed(() => payoutRequests.afsg?.get(props.baseData.fs_id)?.find(value => value.semester === semesterId.value))
 const budgetTitle = computed(() => (semesterId.value ? META.budgetTitles[semesterId.value] : null) || META.afsgBudgetTitles[props.baseData.fs_id] || null)
 const level = computed(() => calculateLevel(props.baseData, props.semester))

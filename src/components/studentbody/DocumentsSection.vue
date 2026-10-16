@@ -8,17 +8,21 @@ import DocumentUploadForm from "@/components/document/DocumentUploadForm.vue";
 import {getDocumentData} from "@/util";
 import {useDocumentsStore} from "@/stores/documents";
 import {useFixedDateStore} from "@/stores/fixedDate";
+import {useSectionStateStore} from "@/stores/sectionState";
 
-defineProps<{
+const props = defineProps<{
   baseData: IBaseFsData,
 }>()
 
 const documents = useDocumentsStore();
 const fixedDate = useFixedDateStore();
+const sectionState = useSectionStateStore();
+const sectionId = `${props.baseData.fs_id}-documents`;
 
-const opened = ref(false);
+const opened = ref(sectionState.isOpen(sectionId));
 const toggle = () => {
   opened.value = !opened.value;
+  sectionState.toggle(opened.value, sectionId);
 }
 
 const reloadDocuments = () => {

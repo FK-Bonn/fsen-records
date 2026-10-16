@@ -1703,6 +1703,17 @@ export const isLocalStorageEnabled = () => {
     }
 };
 
+export const sessionStorageOrFalse = () => {
+    try {
+        const key = `temp`;
+        window.sessionStorage.setItem(key, 'test');
+        window.sessionStorage.removeItem(key);
+        return {storage: window.sessionStorage};
+    } catch (e) {
+        return false;
+    }
+};
+
 export const until = (predicateFunction: () => boolean) => {
     const poll = (done: (value: unknown) => void) => (predicateFunction() ? done(null) : setTimeout(() => poll(done), 10));
     return new Promise(poll);
