@@ -78,9 +78,9 @@ const documentsEnd = computed(()=>{
 
 watch(dateStart, async () => {
   fsDataStart.value = await getAllFsData(token.token(), dateStart.value);
-  afsgStart.value = await getPayoutRequestData('afsg', dateStart.value);
-  bfsgStart.value = await getPayoutRequestData('bfsg', dateStart.value);
-  vorankuendigungStart.value = await getPayoutRequestData('vorankuendigung', dateStart.value);
+  afsgStart.value = await getPayoutRequestData('afsg', token.token(), dateStart.value);
+  bfsgStart.value = await getPayoutRequestData('bfsg', token.token(), dateStart.value);
+  vorankuendigungStart.value = await getPayoutRequestData('vorankuendigung', token.token(), dateStart.value);
   aDocumentsStart.value = await getDocumentData(dateStart.value, 'AFSG');
   bDocumentsStart.value = await getDocumentData(dateStart.value, 'BFSG');
   vDocumentsStart.value = await getDocumentData(dateStart.value, 'VORANKUENDIGUNG');
@@ -88,9 +88,9 @@ watch(dateStart, async () => {
 
 watch(dateEnd, async () => {
   fsDataEnd.value = await getAllFsData(token.token(), dateEnd.value);
-  afsgEnd.value = await getPayoutRequestData('afsg', dateEnd.value);
-  bfsgEnd.value = await getPayoutRequestData('bfsg', dateEnd.value);
-  vorankuendigungEnd.value = await getPayoutRequestData('vorankuendigung', dateEnd.value);
+  afsgEnd.value = await getPayoutRequestData('afsg', token.token(), dateEnd.value);
+  bfsgEnd.value = await getPayoutRequestData('bfsg', token.token(), dateEnd.value);
+  vorankuendigungEnd.value = await getPayoutRequestData('vorankuendigung', token.token(), dateEnd.value);
   aDocumentsEnd.value = await getDocumentData(dateEnd.value, 'AFSG');
   bDocumentsEnd.value = await getDocumentData(dateEnd.value, 'BFSG');
   vDocumentsEnd.value = await getDocumentData(dateEnd.value, 'VORANKUENDIGUNG');

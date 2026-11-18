@@ -670,12 +670,18 @@ export const getDocumentHistory = async (fs: string, reference: IDocumentReferen
         });
 };
 
-export const getPayoutRequestData = async (type: string, fixedDate: string | null = null): Promise<Map<string, INewPayoutRequestData[]>> => {
+export const getPayoutRequestData = async (type: string, tokenPromise: Promise<string | null>,
+                                           fixedDate: string | null = null): Promise<Map<string, INewPayoutRequestData[]>> => {
+    const token = await tokenPromise;
     let url = import.meta.env.VITE_API_URL + `/payout-request/${type}`;
     if (fixedDate) {
         url += '/' + fixedDate;
     }
-    return fetch(url)
+    let headers: HeadersInit = {};
+    if (token) {
+        headers = {'Authorization': `Bearer ${token}`};
+    }
+    return fetch(url, {headers: headers})
         .then(response => response.json(), () => {
             return Promise.reject("Fetching data failed");
         })

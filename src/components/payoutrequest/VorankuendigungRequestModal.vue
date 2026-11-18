@@ -100,7 +100,7 @@ const yeetRequest = () => {
 }
 
 const reloadPayoutRequestData = () => {
-  getPayoutRequestData('vorankuendigung')
+  getPayoutRequestData('vorankuendigung', token.token())
       .then(data => {
         payoutRequests.vorankuendigung = data;
       });

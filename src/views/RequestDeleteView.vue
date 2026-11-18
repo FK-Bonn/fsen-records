@@ -38,19 +38,19 @@ const sendDelete = () => {
         }
         message.value = result;
         if (type_.value === 'afsg') {
-          getPayoutRequestData('afsg', fixedDate.date)
+          getPayoutRequestData('afsg', token.token(), fixedDate.date)
               .then(data => {
                 payoutRequests.afsg = data;
               });
         }
         if (type_.value === 'bfsg') {
-          getPayoutRequestData('bfsg', fixedDate.date)
+          getPayoutRequestData('bfsg', token.token(), fixedDate.date)
               .then(data => {
                 payoutRequests.bfsg = data;
               });
         }
         if (type_.value === 'vorankuendigung') {
-          getPayoutRequestData('vorankuendigung', fixedDate.date)
+          getPayoutRequestData('vorankuendigung', token.token(), fixedDate.date)
               .then(data => {
                 payoutRequests.vorankuendigung = data;
               });

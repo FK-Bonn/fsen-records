@@ -40,7 +40,7 @@ const yeetRequest = () => {
 }
 
 const reloadPayoutRequestData = () => {
-  getPayoutRequestData('afsg')
+  getPayoutRequestData('afsg', token.token())
       .then(data => {
         payoutRequests.afsg = data;
       });

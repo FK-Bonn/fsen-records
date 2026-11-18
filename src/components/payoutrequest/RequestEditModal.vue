@@ -98,17 +98,17 @@ const parseNumber = (value: string) => {
 
 const reloadPayoutRequestData = () => {
   if (props.type === 'afsg') {
-    getPayoutRequestData(props.type)
+    getPayoutRequestData(props.type, token.token())
         .then(data => {
           payoutRequests.afsg = data;
         });
   } else if (props.type === 'bfsg') {
-    getPayoutRequestData(props.type)
+    getPayoutRequestData(props.type, token.token())
         .then(data => {
           payoutRequests.bfsg = data;
         });
   } else if (props.type === 'vorankuendigung') {
-    getPayoutRequestData(props.type)
+    getPayoutRequestData(props.type, token.token())
         .then(data => {
           payoutRequests.vorankuendigung = data;
         });

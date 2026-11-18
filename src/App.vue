@@ -42,21 +42,21 @@ const loadDocuments = () => {
 
 
 const loadPayoutRequestData = () => {
-  getPayoutRequestData('afsg', fixedDate.date)
+  getPayoutRequestData('afsg', token.token(), fixedDate.date)
       .then(data => {
         payoutRequests.afsg = data;
         afsgPayoutRequestsDataError.value = null;
       }, reason => {
         afsgPayoutRequestsDataError.value = reason;
       });
-  getPayoutRequestData('bfsg', fixedDate.date)
+  getPayoutRequestData('bfsg', token.token(), fixedDate.date)
       .then(data => {
         payoutRequests.bfsg = data;
         bfsgPayoutRequestsDataError.value = null;
       }, reason => {
         bfsgPayoutRequestsDataError.value = reason;
       });
-  getPayoutRequestData('vorankuendigung', fixedDate.date)
+  getPayoutRequestData('vorankuendigung', token.token(), fixedDate.date)
       .then(data => {
         payoutRequests.vorankuendigung = data;
         vorankuendigungPayoutRequestsDataError.value = null;
