@@ -6,7 +6,7 @@ import {useAccountStore} from "@/stores/account";
 import {annotateDocument, uploadDocument} from "@/util";
 import ReferencesEditor from "@/components/document/ReferencesEditor.vue";
 import AnnotationsEditor from "@/components/document/AnnotationsEditor.vue";
-import type {IAnnotation, IDocumentReference} from "@/interfaces";
+import type {IAnnotation, IDocumentReference, IFileMeta} from "@/interfaces";
 import TagListInput from "@/components/document/TagListInput.vue";
 
 const props = defineProps<{
@@ -22,20 +22,12 @@ const emit = defineEmits<{
 const token = useTokenStore();
 const account = useAccountStore();
 
-const file: Ref<File | null> = ref(null);
+const files: Ref<FileList | null> = ref(null);
 const fileInput: Ref<any | null> = ref(null);
-const base_name = ref('');
-const error: Ref<string | null> = ref(null);
-const success: Ref<string | null> = ref(null);
-
-const tags = ref('');
-const annotateError: Ref<string | null> = ref(null);
-const annotateSuccess: Ref<string | null> = ref(null);
-
-const annotations: Ref<IAnnotation[]> = ref([]);
+const fileMetas: Ref<IFileMeta[]> = ref([])
 
 const mandatoryFields: ComputedRef<boolean> = computed(() => {
-  return !!base_name.value;
+  return !fileMetas.value.some(value => !value.base_name);
 });
 
 const basename = (filename: string) => filename.substring(0, filename.lastIndexOf('.'));
@@ -43,33 +35,47 @@ const basename = (filename: string) => filename.substring(0, filename.lastIndexO
 const onFileSelected = (x: Event) => {
   const element = x.target as HTMLInputElement;
   if (element.files) {
-    file.value = element.files[0];
-    base_name.value = basename(file.value.name);
+    files.value = element.files;
+    fileMetas.value = [...element.files].map(value => ({
+      filename: value.name,
+      base_name: basename(value.name),
+      error: null,
+      success: null,
+      tags: "",
+      annotateError: null,
+      annotateSuccess: null,
+      annotations: [],
+    }));
   }
 }
 
-const upload = () => {
-  error.value = null;
-  success.value = null;
-  annotateError.value = null;
-  annotateSuccess.value = null;
-  if (file.value && mandatoryFields.value) {
+const uploadAll = () => {
+  for (let i = 0; i < fileMetas.value.length; i++) {
+    upload(fileMetas.value[i], files.value?.[i])
+  }
+}
+const upload = (fileMeta: IFileMeta, file: File | undefined) => {
+  fileMeta.error = null;
+  fileMeta.success = null;
+  fileMeta.annotateError = null;
+  fileMeta.annotateSuccess = null;
+  if (file && mandatoryFields.value) {
     const target: IDocumentReference = {
       category: props.category,
       request_id: props.requestId,
-      base_name: base_name.value,
+      base_name: fileMeta.base_name,
       date_start: null,
       date_end: null,
     }
-    uploadDocument(props.fs, file.value, props.category, base_name.value, null,
+    uploadDocument(props.fs, file, props.category, fileMeta.base_name, null,
         null, props.requestId, token.token()).catch(reasonPromise => {
       reasonPromise.then((reason: any) => {
-        error.value = 'Ein Fehler beim Hochladen ist aufgetreten: ' + reason;
+        fileMeta.error = 'Ein Fehler beim Hochladen ist aufgetreten: ' + reason;
       });
       return Promise.reject(Promise.resolve('Upload fehlgeschlagen'));
     }).then(() => {
-      success.value = 'Upload erfolgreich';
-      file.value = null;
+      fileMeta.success = 'Upload erfolgreich';
+      files.value = null;
       if (fileInput.value) {
         fileInput.value.value = null;
       }
@@ -78,21 +84,21 @@ const upload = () => {
         return;
       }
 
-      const annotationsData = annotations.value;
-      const tagsData = tags.value.length ? tags.value.split(',').map(value => value.trim()) : null;
+      const annotationsData = fileMeta.annotations;
+      const tagsData = fileMeta.tags.length ? fileMeta.tags.split(',').map(value => value.trim()) : null;
       return annotateDocument(props.fs, target, annotationsData, tagsData, null, null, token.token());
     }).then(() => {
-      annotateSuccess.value = 'Annotation erfolgreich';
-      annotations.value = [];
-      tags.value = '';
+      fileMeta.annotateSuccess = 'Annotation erfolgreich';
+      fileMeta.annotations = [];
+      fileMeta.tags = '';
       emit('reloadDocuments');
     }).catch(reasonPromise => {
       reasonPromise.then((reason: any) => {
-        annotateError.value = 'Ein Fehler beim Annotieren ist aufgetreten: ' + reason;
+        fileMeta.annotateError = 'Ein Fehler beim Annotieren ist aufgetreten: ' + reason;
       });
     })
   } else {
-    error.value = 'Bitte alle Pflichtfelder ausfüllen!'
+    fileMeta.error = 'Bitte alle Pflichtfelder ausfüllen!'
   }
 }
 </script>
@@ -102,7 +108,7 @@ const upload = () => {
     <div class="content">
       <form class="box">
         <details>
-          <summary>Neues Dokument hochladen</summary>
+          <summary>Neue Dokumente hochladen</summary>
 
 
           <div class="field is-horizontal">
@@ -113,57 +119,60 @@ const upload = () => {
               <div class="field">
                 <div class="file is-normal has-name">
                   <label class="file-label">
-                    <input class="file-input" type="file" accept=".pdf" ref="fileInput" @change="onFileSelected"/>
+                    <input class="file-input" type="file" multiple accept=".pdf" ref="fileInput"
+                           @change="onFileSelected"/>
                     <span class="file-cta">
                       <span class="file-icon">
                         <i class="fas fa-upload"></i>
                       </span>
                       <span class="file-label"> Datei auswählen… </span>
                     </span>
-                    <span class="file-name">{{ file?.name }}</span>
+                    <span class="file-name">{{ files ? [...files].map(value => value.name).join(", ") : "" }}</span>
                   </label>
                 </div>
-                <p class="help">Maximale Dateigröße: 5 MiB</p>
+                <p class="help">Maximale Größe pro Datei: 5 MiB. Es ist möglich, mehrere Dateien auf einmal
+                  auszuwählen.</p>
               </div>
             </div>
           </div>
-
-          <div class="field is-horizontal">
-            <div class="field-label is-normal">
-              <label class="label">Art/Beschreibung der Datei</label>
-            </div>
-            <div class="field-body">
-              <div class="field">
-                <div class="control">
-                  <input class="input" type="text" placeholder="Rechnung xyz" v-model="base_name">
+          <template v-for="fileMeta in fileMetas" :key="fileMeta.filename">
+            <hr>
+            <div class="field is-horizontal">
+              <div class="field-label is-normal">
+                <label class="label">Art/Beschreibung der Datei<br><code>{{ fileMeta.filename }}</code></label>
+              </div>
+              <div class="field-body">
+                <div class="field">
+                  <div class="control">
+                    <input class="input" type="text" placeholder="Rechnung xyz" v-model="fileMeta.base_name">
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div class="notification is-success" v-if="success">
-            {{ success }}
-          </div>
-          <div class="notification is-danger" v-if="error">
-            {{ error }}
-          </div>
-          <template v-if="account.user?.admin">
-            <hr>
-
-            <TagListInput type="BFSG/VORANKUENDIGUNG" v-model="tags"/>
-
-            <h5>Annotationen</h5>
-            <AnnotationsEditor v-model="annotations"/>
-
-
-            <div class="notification is-success" v-if="annotateSuccess">
-              {{ annotateSuccess }}
+            <div class="notification is-success" v-if="fileMeta.success">
+              {{ fileMeta.success }}
             </div>
-            <div class="notification is-danger" v-if="annotateError">
-              {{ annotateError }}
+            <div class="notification is-danger" v-if="fileMeta.error">
+              {{ fileMeta.error }}
             </div>
+            <template v-if="account.user?.admin">
+
+              <TagListInput type="BFSG/VORANKUENDIGUNG" v-model="fileMeta.tags"/>
+
+              <h5>Annotationen</h5>
+              <AnnotationsEditor v-model="fileMeta.annotations"/>
+
+
+              <div class="notification is-success" v-if="fileMeta.annotateSuccess">
+                {{ fileMeta.annotateSuccess }}
+              </div>
+              <div class="notification is-danger" v-if="fileMeta.annotateError">
+                {{ fileMeta.annotateError }}
+              </div>
+            </template>
           </template>
-          <button class="button is-primary" @click.prevent="upload">Hochladen</button>
+          <button class="button is-primary" @click.prevent="uploadAll">Hochladen</button>
         </details>
       </form>
     </div>

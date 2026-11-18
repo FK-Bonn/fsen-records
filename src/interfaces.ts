@@ -1,3 +1,5 @@
+import {ref, type Ref} from "vue";
+
 export enum AnnotationLevel {
     Error = "Error",
     Warning = "Warning",
@@ -429,4 +431,15 @@ export interface IAllocation {
     fs: string
     period: string
     amount_cents: number
+}
+
+export interface IFileMeta {
+    filename: string
+    base_name: string
+    error: string | null
+    success: string | null
+    tags: string
+    annotateError: string | null
+    annotateSuccess: string | null
+    annotations: IAnnotation[]
 }
