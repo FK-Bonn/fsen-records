@@ -27,6 +27,7 @@ const token = useTokenStore();
 
 const fatFingerCheckboxValue = ref<boolean>(false);
 const updateResult = ref<{ request_id: string | null, message: string | null }[]>([]);
+const excluded = ref<string[]>([]);
 
 const getIban = (fsId: string) => {
   if (allFsData.data && Object.prototype.hasOwnProperty.call(allFsData.data, fsId)) {
@@ -252,6 +253,7 @@ function collectItemsForFs() {
 function collectIndividualItems() {
   const individualItems: IPaymentOrderLineData[] = [];
   for (const payoutRequest of [...afsg.value, ...bfsg.value]) {
+    if (!excluded.value.includes(payoutRequest.request_id)) {
       individualItems.push({
         fs: payoutRequest.fs,
         iban: getIban(payoutRequest.fs),
@@ -259,6 +261,7 @@ function collectIndividualItems() {
         request_ids: [payoutRequest.request_id],
         amounts_cents: [payoutRequest.amount_cents],
       })
+    }
   }
   return individualItems;
 }
@@ -363,14 +366,26 @@ const updateAllStatuses = async () => {
   const payload = {status: 'ANGEWIESEN', status_date: today}
 
   for (const afsgRequest of afsg.value) {
-    const result = await editPayoutRequest(afsgRequest.request_id, 'afsg', payload, token.token());
-    updateResult.value.push({request_id: afsgRequest.request_id, message: result?.message || null});
+    if (!excluded.value.includes(afsgRequest.request_id)) {
+      const result = await editPayoutRequest(afsgRequest.request_id, 'afsg', payload, token.token());
+      updateResult.value.push({request_id: afsgRequest.request_id, message: result?.message || null});
+    }
   }
   for (const bfsgRequest of bfsg.value) {
-    const result = await editPayoutRequest(bfsgRequest.request_id, 'bfsg', payload, token.token());
-    updateResult.value.push({request_id: bfsgRequest.request_id, message: result?.message || null});
+    if (!excluded.value.includes(bfsgRequest.request_id)) {
+      const result = await editPayoutRequest(bfsgRequest.request_id, 'bfsg', payload, token.token());
+      updateResult.value.push({request_id: bfsgRequest.request_id, message: result?.message || null});
+    }
   }
   updateResult.value.push({request_id: null, message: 'Abgeschlossen.'})
+}
+
+const toggleExcluded = (requestId: string) => {
+  if (excluded.value.includes(requestId)) {
+    excluded.value = excluded.value.filter(value => value !== requestId);
+  } else {
+    excluded.value.push(requestId);
+  }
 }
 
 </script>
@@ -404,6 +419,7 @@ const updateAllStatuses = async () => {
       <table class="table is-striped is-bordered is-fullwidth">
         <thead>
         <tr>
+          <th><abbr title="Inkludieren?">i?</abbr></th>
           <th>Nr.</th>
           <th>Haushaltstitel</th>
           <th>Fachschaft</th>
@@ -415,6 +431,8 @@ const updateAllStatuses = async () => {
         </thead>
         <tbody>
         <tr v-for="(x, index) in afsg1" :key="x.request_id">
+          <td><input type="checkbox" :checked="!excluded.includes(x.request_id)" @click="toggleExcluded(x.request_id)">
+          </td>
           <td>{{ index + 1 }}</td>
           <td>{{ META.budgetTitles[x.semester] || '?' }}</td>
           <td>{{ getFsName(x.fs) }}</td>
@@ -432,6 +450,7 @@ const updateAllStatuses = async () => {
       <table class="table is-striped is-bordered is-fullwidth">
         <thead>
         <tr>
+          <th><abbr title="Inkludieren?">i?</abbr></th>
           <th>Nr.</th>
           <th>Haushaltstitel</th>
           <th>Fachschaft</th>
@@ -443,6 +462,7 @@ const updateAllStatuses = async () => {
         </thead>
         <tbody>
         <tr v-for="(x, index) in afsg2" :key="x.request_id">
+          <td><input type="checkbox" :checked="!excluded.includes(x.request_id)" @click="toggleExcluded(x.request_id)"></td>
           <td>{{ index + 1 }}</td>
           <td>{{ META.budgetTitles[x.semester] || META.afsgBudgetTitles[x.fs] || '?' }}</td>
           <td>{{ getFsName(x.fs) }}</td>
@@ -459,6 +479,7 @@ const updateAllStatuses = async () => {
       <table class="table is-striped is-bordered is-fullwidth">
         <thead>
         <tr>
+          <th><abbr title="Inkludieren?">i?</abbr></th>
           <th>Nr.</th>
           <th>Haushaltstitel</th>
           <th>Fachschaft</th>
@@ -471,6 +492,7 @@ const updateAllStatuses = async () => {
         </thead>
         <tbody>
         <tr v-for="(x, index) in bfsg" :key="x.request_id">
+          <td><input type="checkbox" :checked="!excluded.includes(x.request_id)" @click="toggleExcluded(x.request_id)"></td>
           <td>{{ index + 1 }}</td>
           <td>{{ META.bfsgBudgetTitle || '?' }}</td>
           <td>{{ getFsName(x.fs) }}</td>
